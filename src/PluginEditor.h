@@ -95,5 +95,6 @@ private:
     swtd::ValueEntry values{this, tips};
     swtd::HelpButton help{"problem10"};
     std::unique_ptr<welcome::Card> welcomeCard;
+    swtd::SoftWindow softWindow{*this};          /* Windows: drawn in software (SwtdPicture.h) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Problem10Editor)
 };

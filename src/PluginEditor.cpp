@@ -5,6 +5,7 @@
 #include "WindowSize.h"
 #include "ui/Render.h"
 #include "ui/LcdFont.h"
+#include "../common/SwtdPicture.h"
 
 using namespace p10ui;
 using namespace p10;
@@ -170,7 +171,7 @@ public:
             cacheScale = sc;
         }
         if (cache[k].isNull()) {
-            cache[k] = juce::Image(juce::Image::ARGB, juce::jmax(1, (int)std::ceil(r.getWidth() * sc)), juce::jmax(1, (int)std::ceil(r.getHeight() * sc)), true);
+            cache[k] = swtd::picture(juce::Image::ARGB, juce::jmax(1, (int)std::ceil(r.getWidth() * sc)), juce::jmax(1, (int)std::ceil(r.getHeight() * sc)), true);
             juce::Graphics cg(cache[k]);
             cg.addTransform(juce::AffineTransform::scale(sc));
             const int seed = getX() * 31 + getY() * 17;   /* (no two keys sit exactly alike) */
@@ -890,7 +891,7 @@ void Panel::paint(juce::Graphics &g)
     }
     if (sharp.remake(background, backgroundScale, full)) {
         backgroundScale = full;
-        background = juce::Image(juce::Image::RGB, juce::jmax(1, (int)std::ceil(W * full)), juce::jmax(1, (int)std::ceil(H * full)), true);
+        background = swtd::picture(juce::Image::RGB, juce::jmax(1, (int)std::ceil(W * full)), juce::jmax(1, (int)std::ceil(H * full)), true);
         juce::Graphics bg(background);
         bg.addTransform(juce::AffineTransform::scale(full));
         paintBackground(bg, full);
