@@ -3,6 +3,8 @@
 The newest first. Pull requests put their notes under the Unreleased heading, each point on one line, and leave VERSION alone.
 
 ## Unreleased
+
+## 1.5
 - Windows: the open window needs less CPU while knobs move, by automation or MIDI. It looks the same as before. <!-- no-announce -->
 - While you drag the window's corner the panel is only stretched, and drawn sharp again the moment you stop. <!-- no-announce -->
 
