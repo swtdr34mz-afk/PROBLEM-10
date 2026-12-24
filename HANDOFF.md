@@ -1,12 +1,12 @@
 # HANDOFF – PROBLEM 10
 
 ## Stand (18.12.2026, Branch `p10/first-version`, Draft-PR mit Label `hold`)
-- Entscheidungen Tom: Look **nah am Original, Leuchtfarbe Bernstein** (schwarzer Pulverlack, dunkles Nussholz,
+- Entscheidungen swtdr34mz: Look **nah am Original, Leuchtfarbe Bernstein** (schwarzer Pulverlack, dunkles Nussholz,
   Original-Anordnung des Prophet-10-Panels); Stimmen **5/10 + LAYER/SPLIT** (Split Standard C3).
 - Fertig: Engine (`dsp/`), Parameter beider Parts + global, Processor (Programme, MIDI, MPE, MIDI Learn, State),
   Init + 3 SIGNATURE (Poly, Pad, Bass), CMake, Workflows (Tests ohne JUCE). Linux-Build lokal grün, Engine-Tests grün.
 - **Panel steht** (18.12., Bild `docs/panel.png`): schwarzer Pulverlack, Nussholz rundum, Bernstein, Knöpfe **von REEVES**
-  (Toms Wunsch: `src/ui/Render.cpp` rvart::knobBody/knobPointer, Skala drawReevesScale; Körper im Hintergrundbild), Sticker „PROBLEM 10“ unten links, Tag unten
+  (swtdr34mz' Wunsch: `src/ui/Render.cpp` rvart::knobBody/knobPointer, Skala drawReevesScale; Körper im Hintergrundbild), Sticker „PROBLEM 10“ unten links, Tag unten
   rechts, ? + Ko-fi Mitte unten. Screenshot-Tool: `-DPROBLEM10_SNAPSHOT=ON`, `Problem10Shot out.png 1 [x y w h zoom.png]`.
 
 ## Kalibrierung (18.12.): vorerst PROBLEM 6 (gemessener Prophet-6)
@@ -37,7 +37,7 @@
 - Host-IDs: Part A = PARAMS-ids, Part B = "B_" + id, global = GLOBALS-ids. Nie mehr ändern nach Release.
 
 ## Offen vor dem ersten Release (PR #1 hat `hold`)
-- Toms Abnahme von Klang und Panel; danach `hold` weg, Label `mac`.
+- swtdr34mz' Abnahme von Klang und Panel; danach `hold` weg, Label `mac`.
 - Manual auf der Homepage (`tools/manuals/content.py`, dann `tips.py problem10 src/TipsText.h`; ManualText.h/TipsText.h
   sind bis dahin handgeschrieben), Homepage-Karte (Synths, „Polysynth in the spirit of the Sequential Prophet-5/-10: …“).
 - Mac-App-Icon (eigene Farbe, Kurzname ohne Vokale, z. B. PRBLM 10) wie bei den anderen Plugins.
