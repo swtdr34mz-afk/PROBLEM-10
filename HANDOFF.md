@@ -18,7 +18,7 @@ Vorgehen: jeder Schritt der Aufnahme mit denselben Einstellungen auf der Engine 
 - Resonanz: Tabelle RES_T (steigt schnell bis zur Mitte, flacht ab, oberstes Stück schwingt selbst), bassKeep 0 / 0.05
 - Hüllkurven: eigene Tabellen A_*/F_*, Decay/Release zielen über das Ende hinaus (DEC_PAST 0.8, REL_PAST 0.4)
 - LFO 27.5·e^(6.2(k-1)) Hz, LFO auf Tonhöhe 4.25 Halbtöne, Poly-Mod linear (FE 28 HT, B 20 HT unipolar, B->Cutoff 12 Okt)
-- Alte Programme/Projekte: migrateParams (calib < 2) für Pulsbreite, Cutoff, Resonanz
+- Alte Programme/Projekte: migrateParams (calib < 2) für Pulsbreite, Cutoff, Resonanz, Hüllkurven (envCarry); VOICE_GAIN 0.15 (Akkord unter dem Limiter)
 - Nicht sicher gemessen: Filter-Env-Amount, Unison-Detune, VINTAGE (die Aufnahme zeigt dort nichts Verwertbares)
 - Werkzeuge lagen nur lokal (render.cpp + Python-Vergleich); P10_ENVX-Makro in Engine.cpp nur für Kalibrier-Builds
 

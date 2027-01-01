@@ -10,7 +10,8 @@ The newest first. Pull requests put their notes under the Unreleased heading, ea
 - Cutoff and resonance on the measured curves: the resonance rises fast to the middle and levels off, the bass thins as it rises
 - Envelopes measured: decay and release fall on nearly straight and end, much longer at the top (release up to some 20 s)
 - LFO from 0.06 to 27.5 Hz; vibrato and Poly-Mod amounts as measured; keyboard tracking counted from the bottom C
-- Older programs and projects are carried over, so they keep their pulse width, cutoff and resonance
+- Older programs and projects are carried over, so they keep their pulse width, cutoff, resonance and envelope times
+- A five-note chord stays under the output limiter (a little less level per voice)
 
 ## 1.5
 - Windows: the open window needs less CPU while knobs move, by automation or MIDI. It looks the same as before. <!-- no-announce -->

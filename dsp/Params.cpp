@@ -139,6 +139,11 @@ void migrateParams(int16_t *p)
     /* CUTOFF: the same frequency on the measured curve (and the keyboard now counted from the bottom C) */
     const double kt = p[P_KBD] == 2 ? 1.0 : p[P_KBD] == 1 ? 0.5 : 0.0;
     p[P_CUTOFF] = c127(127.0 * (9.966 * p[P_CUTOFF] / 127.0 + 1.10 - 2.0 * kt) / 9.8);
+    /* the ENVELOPES: the same times on the measured tables */
+    const bool r12 = p[P_FREV] == 0;
+    const int EP[6] = {P_AA, P_AD, P_AR, P_FA, P_FD, P_FR};
+    for (int i = 0; i < 6; i++)
+        p[EP[i]] = (int16_t)envCarry(i % 3, i < 3, p[EP[i]], r12);
     /* RESONANCE: the same loop gain on the measured curve */
     static const double T[9] = {0.0, 0.113, 0.274, 0.424, 0.635, 0.735, 0.794, 0.823, 1.04};
     const double r = p[P_RESO] / 127.0, old = 1.13 * r * (0.6 + 0.4 * r);

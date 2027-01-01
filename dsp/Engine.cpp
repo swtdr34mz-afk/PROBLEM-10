@@ -63,7 +63,7 @@ namespace
 const float U_DET[MAXV] = {0.0f, -1.0f, 1.0f, -0.5f, 0.5f, -0.75f, 0.75f, -0.25f, 0.25f, -0.9f};
 const float SPREAD[MAXV] = {-1.0f, 1.0f, -0.5f, 0.5f, 0.0f, -0.75f, 0.75f, -0.25f, 0.25f, 0.1f};
 const float S_DET[MAXV] = {-3.0f, 3.5f, -1.5f, 1.2f, 0.4f, -2.5f, 2.2f, -0.8f, 1.8f, -0.4f};
-constexpr float VOICE_GAIN = 0.20f;   /* (four-note chords well under the limiter: it rides the gain only on the loudest) */
+constexpr float VOICE_GAIN = 0.15f;   /* (a five-note chord of full saws stays under the limiter: it only catches the loudest) */
 constexpr float OUTD = 0.3f;         /* (the VCA's drive: nearly clean, as measured) */
 constexpr float FIN = 0.2f;           /* (the level into the ladder: how soon its feedback saturates) */
 constexpr float WM_SEMI = 4.25f;      /* (the LFO on the pitch at full: some 4 semitones either way, measured) */
@@ -102,6 +102,30 @@ inline float envTab(const float *t, int v)
     float f = std::clamp((x - ENV_PCT[i]) / (ENV_PCT[i + 1] - ENV_PCT[i]), 0.0f, 1.0f);
     return std::exp(std::log(t[i]) + f * (std::log(t[i + 1]) - std::log(t[i])));
 }
+/* an old program's envelope knob moved over to the measured tables, so the time stays (stage 0 attack, 1 decay,
+   2 release): an old decay/release was a plain exponential, the new ones aim past their end */
+}  // namespace
+int envCarry(int stage, bool amp, int v, bool rev12)
+{
+    const float *O = stage == 0 ? ENV_ATT : stage == 1 ? ENV_DEC : ENV_REL;
+    const float *Nw = stage == 0 ? (amp ? A_ATT : F_ATT) : stage == 1 ? (amp ? A_DEC : F_DEC) : (amp ? A_REL : F_REL);
+    float old = envTab(O, v);
+    if (stage > 0 && !amp)
+        old = old * 4.2f + 0.345f;
+    if (rev12)
+        old *= 0.85f;
+    if (stage > 0)
+        old *= (stage == 1 ? 5.7f : 3.68f) / 0.85f;
+    int best = 0;
+    float bd = 1e9f;
+    for (int x = 0; x < 128; x++) {
+        float d = std::fabs(std::log(envTab(Nw, x)) - std::log(old));
+        if (d < bd) { bd = d; best = x; }
+    }
+    return best;
+}
+namespace
+{
 /* the LFO's rate as the Prophet-10 measured: exponential over the knob, from a slow 0.06 Hz to 27.5 Hz */
 inline float lfoHz(int v) { return 27.5f * std::exp(6.2f * ((float)v * (1.0f / 127.0f) - 1.0f)); }
 inline float glideSec(float v) { return 0.0008f * std::exp2(v * (13.6f / 127.0f)); }   /* .. ~10 s over an octave */

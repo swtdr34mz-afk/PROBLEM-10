@@ -495,7 +495,7 @@ void Problem10Processor::setStateInformation(const void *data, int sizeInBytes)
             for (int i = 0; i < NPARAM; i++)
                 q[i] = (int16_t)value(part, i);
             migrateParams(q);
-            for (int i : {(int)P_A_PW, (int)P_B_PW, (int)P_CUTOFF, (int)P_RESO})
+            for (int i : {(int)P_A_PW, (int)P_B_PW, (int)P_CUTOFF, (int)P_RESO, (int)P_AA, (int)P_AD, (int)P_AR, (int)P_FA, (int)P_FD, (int)P_FR})
                 setValue(part, i, q[i]);
         }
     for (int part = 0; part < 2; part++) {
