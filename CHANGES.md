@@ -4,7 +4,7 @@ The newest first. Pull requests put their notes under the Unreleased heading, ea
 
 ## Unreleased
 
-[minor]
+## 1.6
 - Measured on a real Prophet-10: the engine now follows the recordings instead of the Prophet-6's numbers
 - Pulse width as on the Prophet: the knob is the pulse's share of the cycle, a square in the middle; the pulse adds to the saw
 - Cutoff and resonance on the measured curves: the resonance rises fast to the middle and levels off, the bass thins as it rises
