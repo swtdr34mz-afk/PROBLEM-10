@@ -76,6 +76,11 @@ struct Program {
     int16_t b[NPARAM];
     int8_t bChord[CHORD_N];
 };
-void programInit(Program &p);              /* the basic program: oscillator A's sawtooth, the filter open */
+void programInit(Program &p);
+/* a program made before the Prophet-10 measurement (2027): PULSE WIDTH, CUTOFF, RESONANCE and the envelopes moved
+   over to the measured knob curves, so the old program sounds as it did */
+constexpr int CALIB = 2;
+void migrateParams(int16_t *p);
+int envCarry(int stage, bool amp, int v, bool rev12);   /* (in Engine.cpp, beside the tables) */              /* the basic program: oscillator A's sawtooth, the filter open */
 int chordCount(const Program &p);
 } // namespace p10

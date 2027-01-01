@@ -9,12 +9,18 @@
   (swtdr34mz' Wunsch: `src/ui/Render.cpp` rvart::knobBody/knobPointer, Skala drawReevesScale; Körper im Hintergrundbild), Sticker „PROBLEM 10“ unten links, Tag unten
   rechts, ? + Ko-fi Mitte unten. Screenshot-Tool: `-DPROBLEM10_SNAPSHOT=ON`, `Problem10Shot out.png 1 [x y w h zoom.png]`.
 
-## Kalibrierung (18.12.): vorerst PROBLEM 6 (gemessener Prophet-6)
-- Hüllkurvenzeiten (envTab: ENV_ATT/DEC/REL), Filter-Decay/Release ×4.2 + 0.05 s, LFO-Rate (LFO_HZ), Cutoff 20 Hz–20 kHz,
-  Env Amount bis 9 Oktaven (quadratisch), Resonanz a(0.6+0.4a) – singt ab ~118, Poly Mod wie P6 (FE→Freq A 3 Okt,
-  Osc B→Freq A 2 Okt, Filter 7/5 Okt), PW 0 = Rechteck, Mixer linear, Noise quadratisch.
-- Bassverlust bei Resonanz 108: REV 3 −3 dB (P6: 3–4 dB), REV 1/2 −1,8 dB (Messwerkzeug: tools/resmeas.cpp im Chat).
-- Sobald Jonathans Prophet-10-Aufnahmen da sind: diese Tabellen durch eigene Messung ersetzen.
+## Kalibrierung (1.1.2027): gemessener Prophet-10 (C0PYC4T TWIN SCAN, Sequential_Prophet_10_2027-01-01_16-32.zip)
+Vorgehen: jeder Schritt der Aufnahme mit denselben Einstellungen auf der Engine gerendert und verglichen
+(Harmonische gegen die Referenz, Terzbänder, Pegel-/Helligkeitsverlauf), Knopfwerte gesucht, die passen.
+- Pulsbreite: Knopf = Tastverhältnis (0 fast weg, Mitte Rechteck), Puls addiert sich zum Saw (Vorzeichen), Rechteck ~4 dB über Saw
+- Mixer: tote Zone bis 8 %; VCA fast sauber (OUTD 0.3), Rauschen 0.53 k²
+- Cutoff: oct = 9.80 k - 1.10 (oben ~8.3 kHz), beide Revs gleich; Keyboard ab C2 (Note 36)
+- Resonanz: Tabelle RES_T (steigt schnell bis zur Mitte, flacht ab, oberstes Stück schwingt selbst), bassKeep 0 / 0.05
+- Hüllkurven: eigene Tabellen A_*/F_*, Decay/Release zielen über das Ende hinaus (DEC_PAST 0.8, REL_PAST 0.4)
+- LFO 27.5·e^(6.2(k-1)) Hz, LFO auf Tonhöhe 4.25 Halbtöne, Poly-Mod linear (FE 28 HT, B 20 HT unipolar, B->Cutoff 12 Okt)
+- Alte Programme/Projekte: migrateParams (calib < 2) für Pulsbreite, Cutoff, Resonanz, Hüllkurven (envCarry); VOICE_GAIN 0.15 (Akkord unter dem Limiter)
+- Nicht sicher gemessen: Filter-Env-Amount, Unison-Detune, VINTAGE (die Aufnahme zeigt dort nichts Verwertbares)
+- Werkzeuge lagen nur lokal (render.cpp + Python-Vergleich); P10_ENVX-Makro in Engine.cpp nur für Kalibrier-Builds
 
 ## Geprüft vor dem Release (18.12., Lehren aus PROBLEM 6)
 - Knistern im LAYER-Beispiel: Ursache war der Ausgangs-Limiter, der bei zu heißem Pegel die Lautstärke ritt.

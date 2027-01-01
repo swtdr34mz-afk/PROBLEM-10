@@ -1,3 +1,5 @@
+#include <cmath>
+#include <algorithm>
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (PROBLEM 10) */
 #include "Params.h"
@@ -22,14 +24,14 @@ const ParamDef PARAMS[NPARAM] = {
     {"a_freq", "Osc A Frequency", -24, 24, 0, K_SIGNED, nullptr},
     {"a_saw", "Osc A Saw", 0, 1, 1, K_ONOFF, nullptr},
     {"a_pulse", "Osc A Pulse", 0, 1, 0, K_ONOFF, nullptr},
-    {"a_pw", "Osc A Pulse Width", 0, 127, 0, K_KNOB, nullptr},
+    {"a_pw", "Osc A Pulse Width", 0, 127, 64, K_KNOB, nullptr},
     {"sync", "Osc A Sync", 0, 1, 0, K_ONOFF, nullptr},
     {"b_freq", "Osc B Frequency", -24, 24, 0, K_SIGNED, nullptr},
     {"b_fine", "Osc B Fine", 0, 127, 6, K_KNOB, nullptr},
     {"b_saw", "Osc B Saw", 0, 1, 1, K_ONOFF, nullptr},
     {"b_tri", "Osc B Triangle", 0, 1, 0, K_ONOFF, nullptr},
     {"b_pulse", "Osc B Pulse", 0, 1, 0, K_ONOFF, nullptr},
-    {"b_pw", "Osc B Pulse Width", 0, 127, 0, K_KNOB, nullptr},
+    {"b_pw", "Osc B Pulse Width", 0, 127, 64, K_KNOB, nullptr},
     {"b_lo", "Osc B Lo Freq", 0, 1, 0, K_ONOFF, nullptr},
     {"b_key", "Osc B Keyboard", 0, 1, 1, K_ONOFF, nullptr},
     {"mix_a", "Mixer Osc A", 0, 127, 127, K_KNOB, nullptr},
@@ -128,4 +130,32 @@ int chordCount(const Program &p)
         n++;
     return n;
 }
+void migrateParams(int16_t *p)
+{
+    auto c127 = [](double v) { return (int16_t)std::max(0.0, std::min(127.0, std::round(v))); };
+    /* PULSE WIDTH: the knob used to narrow a square from its left end; now it is the pulse's share of the cycle */
+    p[P_A_PW] = c127(63.5 - 0.45 * p[P_A_PW]);
+    p[P_B_PW] = c127(63.5 - 0.45 * p[P_B_PW]);
+    /* CUTOFF: the same frequency on the measured curve (and the keyboard now counted from the bottom C) */
+    const double kt = p[P_KBD] == 2 ? 1.0 : p[P_KBD] == 1 ? 0.5 : 0.0;
+    p[P_CUTOFF] = c127(127.0 * (9.966 * p[P_CUTOFF] / 127.0 + 1.10 - 2.0 * kt) / 9.8);
+    /* the ENVELOPES: the same times on the measured tables */
+    const bool r12 = p[P_FREV] == 0;
+    const int EP[6] = {P_AA, P_AD, P_AR, P_FA, P_FD, P_FR};
+    for (int i = 0; i < 6; i++)
+        p[EP[i]] = (int16_t)envCarry(i % 3, i < 3, p[EP[i]], r12);
+    /* RESONANCE: the same loop gain on the measured curve */
+    static const double T[9] = {0.0, 0.113, 0.274, 0.424, 0.635, 0.735, 0.794, 0.823, 1.04};
+    const double r = p[P_RESO] / 127.0, old = 1.13 * r * (0.6 + 0.4 * r);
+    int best = 0;
+    double bd = 1e9;
+    for (int v = 0; v < 128; v++) {
+        double x = v / 127.0 * 8.0;
+        int i = std::min((int)x, 7);
+        double d = std::fabs(T[i] + (T[i + 1] - T[i]) * (x - i) - old);
+        if (d < bd) { bd = d; best = v; }
+    }
+    p[P_RESO] = (int16_t)best;
+}
+
 } // namespace p10
