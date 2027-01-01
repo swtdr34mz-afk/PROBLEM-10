@@ -76,6 +76,7 @@ public:
 private:
     struct Env {
         float v = 0.0f;
+        float fl = -1.0f;                        /* (decay, release: the level it stops at - it aims past it) */
         uint8_t st = 0;
     };
     enum { ES_IDLE, ES_ATT, ES_DEC, ES_REL };

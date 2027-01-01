@@ -78,6 +78,8 @@ public:
     std::vector<juce::String> userCategories;
     std::vector<juce::File> userFiles;
     static juce::File programFolder();
+    static void programToXml(const p10::Program &p, juce::XmlElement &x);
+    static bool programFromXml(const juce::XmlElement &x, p10::Program &p);
     void loadUserPrograms();
     int writeProgram(int part, const juce::String &name);   /* the part as it is, saved: its program number */
     bool edited(int part) const;
@@ -108,7 +110,5 @@ private:
     p10::Program layerB;
     const p10::Program &storedProgram(int index) const;
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
-    static void programToXml(const p10::Program &p, juce::XmlElement &x);
-    static bool programFromXml(const juce::XmlElement &x, p10::Program &p);
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Problem10Processor)
 };

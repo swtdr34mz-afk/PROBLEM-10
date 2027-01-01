@@ -40,6 +40,23 @@ int main()
     p.setGlobal(G_EDIT, 0);
     p.setGlobal(G_MODE, 2);
     CHECK(p.edited(0), "mode change not shown as edited");
+    { /* a program written before the Prophet-10 measurement keeps its sound: PULSE WIDTH, CUTOFF, RESONANCE carried over */
+        juce::XmlElement x("PROBLEM10PROGRAM");
+        x.setAttribute("name", "zz test old");
+        x.setAttribute("a_pw", 0);
+        x.setAttribute("cutoff", 100);
+        x.setAttribute("reso", 52);
+        Program q;
+        Problem10Processor::programFromXml(x, q);
+        CHECK(q.p[P_A_PW] >= 62 && q.p[P_A_PW] <= 65, "old square not a square: %d", q.p[P_A_PW]);
+        CHECK(q.p[P_CUTOFF] == 116, "old cutoff not carried over: %d", q.p[P_CUTOFF]);
+        CHECK(q.p[P_RESO] == 40, "old resonance not carried over: %d", q.p[P_RESO]);
+        juce::XmlElement y("PROBLEM10PROGRAM");
+        Problem10Processor::programToXml(q, y);
+        Program q2;
+        Problem10Processor::programFromXml(y, q2);
+        CHECK(q2.p[P_CUTOFF] == 116 && q2.p[P_A_PW] == q.p[P_A_PW], "a new file was carried over twice");
+    }
     for (auto n : {"zz test layer", "zz test single"})
         Problem10Processor::programFolder().getChildFile(juce::String(n) + ".p10").deleteFile();
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

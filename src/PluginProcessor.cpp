@@ -200,6 +200,7 @@ juce::File Problem10Processor::programFolder() { return swtd::folder::of("PROBLE
 void Problem10Processor::programToXml(const Program &p, juce::XmlElement &x)
 {
     x.setAttribute("name", juce::String(p.name));
+    x.setAttribute("calib", CALIB);
     for (int i = 0; i < NPARAM; i++)
         x.setAttribute(PARAMS[i].id, p.p[i]);
     juce::StringArray c;
@@ -229,6 +230,10 @@ bool Problem10Processor::programFromXml(const juce::XmlElement &x, Program &p)
     auto c = juce::StringArray::fromTokens(x.getStringAttribute("chord"), ",", "");
     for (int i = 0; i < juce::jmin(c.size(), CHORD_N); i++)
         p.chord[i] = (int8_t)juce::jlimit(0, 127, c[i].getIntValue());
+    if (x.getIntAttribute("calib", 1) < CALIB) {   /* (made before the Prophet-10 measurement) */
+        migrateParams(p.p);
+        migrateParams(p.b);
+    }
     juce::String m = x.getStringAttribute("mode", "Single");   /* (older files: SINGLE) */
     p.mode = (int8_t)(m == "Layer" ? 1 : m == "Split" ? 2 : 0);
     auto *bx = x.getChildByName("B");
@@ -468,6 +473,7 @@ void Problem10Processor::getStateInformation(juce::MemoryBlock &destData)
         state.setProperty(pre + "program", program[part], nullptr);
     }
     state.setProperty("bFromLayer", bFromLayer, nullptr);
+    state.setProperty("calib", CALIB, nullptr);
     state.setProperty("uiScale", uiScale.load(), nullptr);
     state.setProperty("uiScaleSet", uiScaleSet.load(), nullptr);
     state.setProperty("mpe", mpeOn.load(), nullptr);
@@ -483,6 +489,15 @@ void Problem10Processor::setStateInformation(const void *data, int sizeInBytes)
         return;
     auto state = juce::ValueTree::fromXml(*xml);
     apvts.replaceState(state);
+    if ((int)state.getProperty("calib", 1) < CALIB)   /* a project saved before the Prophet-10 measurement: as it sounded */
+        for (int part = 0; part < 2; part++) {
+            int16_t q[NPARAM];
+            for (int i = 0; i < NPARAM; i++)
+                q[i] = (int16_t)value(part, i);
+            migrateParams(q);
+            for (int i : {(int)P_A_PW, (int)P_B_PW, (int)P_CUTOFF, (int)P_RESO})
+                setValue(part, i, q[i]);
+        }
     for (int part = 0; part < 2; part++) {
         juce::String pre = part ? "b_" : "a_";
         juce::SpinLock::ScopedLockType lock(progLock);

@@ -299,6 +299,36 @@ int main()
             CHECK(re < steady + 2e-4, "cutoff %d: click on retrigger %.4f (note %.4f)", cut, re, steady);
         }
     }
+    { /* measured on a Prophet-10 (2027): the pulse width knob is the pulse's share of the cycle - at 0 the pulse all
+         but vanishes, in the middle it is a square; a pulse added to the saw makes it louder (they add, not cancel) */
+        auto level = [](int saw, int pulse, int pw) {
+            Run r;
+            r.e->setParam(0, P_A_SAW, saw);
+            r.e->setParam(0, P_A_PULSE, pulse);
+            r.e->setParam(0, P_A_PW, pw);
+            r.e->noteOn(48, 1.0f);
+            r.go(0.3f);
+            return 20.0f * std::log10(r.rms(0.3f) + 1e-9f);
+        };
+        float needle = level(0, 1, 0), square = level(0, 1, 64), saw = level(1, 0, 64), both = level(1, 1, 64);
+        CHECK(needle < square - 20.0f, "pulse width 0 should all but vanish: %.1f vs square %.1f dB", needle, square);
+        CHECK(square > saw + 2.0f && square < saw + 6.0f, "the square some 4 dB over the saw: %.1f / %.1f", square, saw);
+        CHECK(both > square + 1.0f, "saw and pulse add up: %.1f vs pulse %.1f", both, square);
+    }
+    { /* measured: release at 0 is over at once, release at the top still sounds seconds later */
+        auto after = [](int rel, float t) {
+            Run r;
+            r.e->setParam(0, P_AR, rel);
+            r.e->noteOn(48, 1.0f);
+            float on = r.rms(0.3f);
+            r.e->noteOff(48);
+            r.go(t);
+            return 20.0f * std::log10(r.rms(0.05f) / on + 1e-9f);
+        };
+        float shortR = after(0, 0.04f), longR = after(127, 3.0f);
+        CHECK(shortR < -40.0f, "release at 0 still sounding: %.1f dB", shortR);
+        CHECK(longR > -30.0f, "release at the top gone after 3 s: %.1f dB", longR);
+    }
     { /* nothing plays: nothing to do */
         Run r;
         CHECK(r.go(0.5f) == 0.0f, "silence not silent");

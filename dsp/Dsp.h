@@ -179,7 +179,7 @@ struct Wave {
             y += wSin * sinTurn(ph);
         if (wSaw > 0.0f)
             y += wSaw * (2.0f * ph - 1.0f);
-        if (wPul > 0.0f)
+        if (wPul != 0.0f)
             y += wPul * ((ph < pw ? 1.0f : -1.0f) - dc);
         if (wTri > 0.0f)
             y += wTri * (4.0f * std::fabs(ph - 0.5f) - 1.0f);
@@ -198,7 +198,7 @@ struct Osc {
     }
     inline void corners(const float *tab, const Wave &w, float a, float b, float inc, float ago)
     {
-        if (w.wPul > 0.0f && a < w.pw && b >= w.pw) {
+        if (w.wPul != 0.0f && a < w.pw && b >= w.pw) {
             float d = minf((b - w.pw) / inc + ago, 0.999f);
             r.add(tab, -2.0f * w.wPul, d, 0);
         }
